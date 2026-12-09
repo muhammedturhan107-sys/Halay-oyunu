@@ -13,7 +13,7 @@ app.disable('x-powered-by');
 app.use(express.static(path.join(root, 'public'), { etag: true, maxAge: '5m' }));
 
 function emit(session, data) {
-  const packet = 'data: ' + JSON.stringify(data) + '\\n\\n';
+  const packet = 'data: ' + JSON.stringify(data) + '\n\n';
   for (const client of session.clients) {
     if (client.writableEnded) session.clients.delete(client);
     else { try { client.write(packet); } catch { session.clients.delete(client); } }
@@ -146,9 +146,9 @@ app.get('/events', (req, res) => {
   res.flushHeaders();
   const s = getSession();
   s.clients.add(res);
-  res.write('data: ' + JSON.stringify({ type: 'status', state: s.live ? 'live' : 'waiting', message: '' }) + '\\n\\n');
+  res.write('data: ' + JSON.stringify({ type: 'status', state: s.live ? 'live' : 'waiting', message: '' }) + '\n\n');
   if (!s.connection && !s.retry) connectTikTok(s);
-  const heartbeat = setInterval(() => { if (!res.writableEnded) res.write(': ping\\n\\n'); }, 15000);
+  const heartbeat = setInterval(() => { if (!res.writableEnded) res.write(': ping\n\n'); }, 15000);
   req.on('close', () => {
     clearInterval(heartbeat);
     s.clients.delete(res);
