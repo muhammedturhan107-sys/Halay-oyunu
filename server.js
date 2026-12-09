@@ -9,7 +9,7 @@ app.disable('x-powered-by');
 app.use(express.static(path.join(root, 'public'), { etag: true, maxAge: '1h' }));
 
 const sessions = new Map();
-const USER_RE = /^[a-zA-Z0-9._]{2,24}$/;
+const FIXED_USER = 'wexussetuptr';
 
 function send(session, payload) {
   const line = `data: ${JSON.stringify(payload)}\n\n`;
@@ -130,9 +130,9 @@ function startSession(username) {
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'canli-halay', version: '2.0.0' }));
 app.get('/events', (req, res) => {
-  const raw = String(req.query.u || '').trim().replace(/^@/, '');
-  if (!USER_RE.test(raw)) return res.status(400).json({ error: 'Geçerli bir TikTok kullanıcı adı gir.' });
-  const username = raw.toLowerCase();
+  const username = FIXED_USER;
+  const requested = String(req.query.u || '').trim().replace(/^@/, '').toLowerCase();
+  if (requested && requested !== FIXED_USER) return res.status(403).json({ error: 'Bu oyun yalnızca @wexussetuptr yayınına bağlanır.' });
   res.status(200).set({
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
