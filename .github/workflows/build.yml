@@ -21,9 +21,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TT-Block-Survival-1.21.11
-          path: build/libs/*-remapped.jar
+          path: build/libs/*.jar
           if-no-files-found: error
-      - name: Upload bridge
+      - name: Upload TikTok bridge source
         uses: actions/upload-artifact@v4
         with:
           name: TT-Block-TikTok-Bridge
