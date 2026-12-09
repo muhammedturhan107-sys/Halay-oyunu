@@ -74,12 +74,19 @@ function startDemo(session) {
 async function connectTikTok(username, session) {
   if (session.closed || !session.clients.size) return;
   try {
+    console.log(`[TikTok @${username}] Connection attempt started`);
     const connection = new TikTokLiveConnection(username, {
       fetchRoomInfoOnConnect: true,
       processInitialData: false,
-      enableExtendedGiftInfo: false
+      enableExtendedGiftInfo: false,
+      connectTimeoutMs: 20000,
+      requestTimeoutMs: 12000,
+      signTimeoutMs: 20000
     });
     session.connection = connection;
+    connection.on(ControlEvent.CONNECTED, (state) => {
+      console.log(`[TikTok @${username}] CONNECTED room=${state?.roomId || 'unknown'}`);
+    });
 
     connection.on(WebcastEvent.GIFT, (event) => {
       const gift = event.gift || event.extendedGiftInfo || {};
@@ -104,15 +111,21 @@ async function connectTikTok(username, session) {
       }
     });
     connection.on(ControlEvent.ERROR, (event) => {
-      const message = String(event?.info || event?.exception?.message || 'TikTok bağlantı hatası').slice(0, 140);
+      const message = String(event?.exception?.message || event?.info || 'TikTok bağlantı hatası').slice(0, 180);
+      console.error(`[TikTok @${username}] connector error:`, event?.info || '', event?.exception || event);
       status(session, 'waiting', message);
     });
     connection.on(ControlEvent.DISCONNECTED, () => reconnect(username, session));
     connection.on(WebcastEvent.STREAM_END, () => reconnect(username, session));
 
-    await connection.connect();
+    const connectTimeout = new Promise((_, reject) => {
+      const timer = setTimeout(() => reject(new Error('TikTok bağlantısı 25 saniyede yanıt vermedi (zaman aşımı).')), 25000);
+      timer.unref?.();
+    });
+    await Promise.race([connection.connect(), connectTimeout]);
     if (!session.closed) {
       clearReconnect(session);
+      console.log(`[TikTok @${username}] connect() resolved; live session established`);
       status(session, 'live');
     }
   } catch (error) {
