@@ -1,0 +1,22 @@
+name: Inspect Halay ZIP
+on:
+  push:
+    branches:
+      - "inspect/unpack-halay"
+permissions:
+  contents: read
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive
+        run: |
+          mkdir -p /tmp/halay-source
+          unzip -o "tiktok_halay (1).zip" -d /tmp/halay-source
+          find /tmp/halay-source -maxdepth 4 -type f -print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halay-source-inspection
+          path: /tmp/halay-source/halay/
+          if-no-files-found: error
