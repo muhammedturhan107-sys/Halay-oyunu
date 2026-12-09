@@ -34,10 +34,11 @@ input{font-size:clamp(18px,6vh,40px);padding:.4em .6em;border-radius:.4em;border
 .g .t b{color:#ffcf4a;display:block}
 .g .t i{font-style:normal;color:#ff8fb1;font-size:.9em}
 #banner{position:fixed;top:2vh;left:50%;transform:translateX(-50%);z-index:12;font-size:clamp(14px,4.4vh,34px);font-weight:900;text-align:center;text-shadow:0 3px 0 #000,0 0 14px #ff9d00;pointer-events:none;max-width:42vw;transition:opacity .4s}
-#song{position:fixed;left:50%;bottom:1.5vh;transform:translateX(-50%);z-index:11;font-size:clamp(11px,2.8vh,20px);background:#000a;padding:.5vh 1.5vw;border-radius:99px;color:#ffcf4a}
+#fullBtn{position:fixed;z-index:60;top:10px;right:10px;border:2px solid #ffd15c;border-radius:12px;background:#111e;color:#fff;padding:12px 16px;font-size:16px;font-weight:900;box-shadow:0 0 16px #ff9d00;touch-action:manipulation}#song{position:fixed;left:50%;bottom:1.5vh;transform:translateX(-50%);z-index:11;font-size:clamp(11px,2.8vh,20px);background:#000a;padding:.5vh 1.5vw;border-radius:99px;color:#ffcf4a}
 </style></head><body>
 <div id="appRoot">
 <canvas id="c"></canvas>
+<button id="fullBtn" type="button" aria-label="Tam ekran">⛶ TAM EKRAN</button>
 
 <div id="ovStart" class="ov"><h1>🪘 @wexussetuptr CANLI HALAY 💃</h1><div class="spin"></div><div class="sub">Yayın otomatik aranıyor…</div></div>
 
@@ -79,7 +80,7 @@ const SC=[0,1,4,5,7,8,10,12];
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function isIOS(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
-function syncOrientation(){const rotate=isIOS()&&matchMedia('(orientation: portrait)').matches;document.body.classList.toggle('ios-rotate',rotate);return rotate}
+function syncOrientation(){const rotate=matchMedia('(orientation: portrait)').matches;document.body.classList.toggle('ios-rotate',rotate);return rotate}
 function rs(){const rotate=syncOrientation();DPR=Math.min(2,devicePixelRatio||1);W=rotate?innerHeight:innerWidth;H=rotate?innerWidth:innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,100));rs();
 
@@ -110,7 +111,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').style.opacity=0,5000)}
 
 function onEvent(e){
- if(e.t==='status'){if(e.s==='live')goLive();else{ if(state==='wait'&&e.err)$('waitTxt').textContent='@'+uname+' şu an yayında değil… tekrar deniyorum'}return}
+ if(e.t==='status'){if(e.s==='live')goLive();else{if(state==='wait')$('waitTxt').textContent=e.err?('Bağlantı sorunu: '+e.err+' · yeniden deneniyor…'):'@'+uname+' yayını bekleniyor…';}return}
  if(state!=='play')return;
  const E=esc(e.user);
  if(e.t==='gift'){
@@ -192,17 +193,20 @@ function frame(ts){
 function bill(id){const P=parts.bills||{};const rx=Math.min(W*.2,H*.62);parts.push({x0:W/2+(Math.random()-.5)*rx*2,y0:H*.35,l:0})}
 
 // ---- Akış ----
-let state='start',uname='',es=null;
+let state='start',uname='wexussetuptr',es=null;
 function connectFixed(){
- state='wait';$('ovStart').classList.add('hidden');$('ovWait').classList.remove('hidden');
+ uname='wexussetuptr';state='wait';$('ovStart').classList.add('hidden');$('ovWait').classList.remove('hidden');
  $('waitTxt').textContent='@wexussetuptr yayınına otomatik bağlanılıyor…';
  $('left').classList.remove('hidden');$('right').classList.remove('hidden');
  if(es)es.close();es=new EventSource('/events?u=wexussetuptr');
  es.onmessage=m=>{try{onEvent(JSON.parse(m.data))}catch(e){}};
- es.onerror=()=>{$('waitTxt').textContent='TikTok bağlantısı yenileniyor…'};
+ es.onerror=()=>{$('waitTxt').textContent='Sunucu bağlantısı kesildi; otomatik yeniden bağlanılıyor…'};
 }
 let audioUnlocked=false;
 function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}ac.resume();if(state==='play')startMusic()}catch(e){}}
+async function enterFullscreen(){unlockAudio();try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen({navigationUI:'hide'});}if(screen.orientation?.lock){await screen.orientation.lock('landscape').catch(()=>{});}}catch(e){}rs();$('fullBtn').textContent=document.fullscreenElement?'⛶ TAM EKRANDAN ÇIK':'⛶ TAM EKRAN';}
+$('fullBtn').addEventListener('click',async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}else{await enterFullscreen()}rs();$('fullBtn').textContent=document.fullscreenElement?'⛶ TAM EKRANDAN ÇIK':'⛶ TAM EKRAN'});
+document.addEventListener('fullscreenchange',()=>{$('fullBtn').textContent=document.fullscreenElement?'⛶ TAM EKRANDAN ÇIK':'⛶ TAM EKRAN';rs()});
 addEventListener('pointerdown',unlockAudio,{once:true});
 addEventListener('touchstart',unlockAudio,{once:true,passive:true});
 function goLive(){if(state==='play')return;state='play';$('ovWait').classList.add('hidden');startMusic();showSong();banner('🪘 Yayın başladı, halay başlasın!');log('🔴 <b>@'+esc(uname)+'</b> yayında! Hediye at, halaya katıl!')}
