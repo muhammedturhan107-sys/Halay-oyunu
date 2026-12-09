@@ -12,7 +12,7 @@ const sessions = new Map();
 const USER_RE = /^[a-zA-Z0-9._]{2,24}$/;
 
 function send(session, payload) {
-  const line = `data: ${JSON.stringify(payload)}\\n\\n`;
+  const line = `data: ${JSON.stringify(payload)}\n\n`;
   for (const response of session.clients) {
     try { response.write(line); } catch { session.clients.delete(response); }
   }
@@ -142,9 +142,9 @@ app.get('/events', (req, res) => {
   res.flushHeaders();
   const session = sessions.get(username) || startSession(username);
   session.clients.add(res);
-  res.write(`data: ${JSON.stringify({ t: 'status', s: session.live ? 'live' : 'waiting' })}\\n\\n`);
+  res.write(`data: ${JSON.stringify({ t: 'status', s: session.live ? 'live' : 'waiting' })}\n\n`);
   const heartbeat = setInterval(() => {
-    if (!res.writableEnded) res.write(': ping\\n\\n');
+    if (!res.writableEnded) res.write(': ping\n\n');
   }, 15000);
   req.on('close', () => {
     clearInterval(heartbeat);
