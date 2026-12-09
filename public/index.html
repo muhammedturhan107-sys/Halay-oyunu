@@ -115,7 +115,7 @@ const gifts=[
 $('giftList').innerHTML=gifts.map(g=>'<div class="gift"><div class="emoji">'+g.emoji+'</div><div><b>'+g.name+' <span class="coins">'+g.cost+' 🪙</span></b><small>'+g.desc+'</small></div></div>').join('');
 $('serverCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(GAME_SERVER);toast('📋 Sunucu adresi kopyalandı!')}catch{toast(GAME_SERVER)}});
 let W=0,H=0,dpr=1;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);$('rotateHint').style.display=(W<H&&W<700)?'flex':'none'}
+function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);$('rotateHint').style.display='none'}
 addEventListener('resize',resize);resize();
 const dancers=Array.from({length:9},(_,i)=>({name:'',h:(i*41+12)%360,phase:i*.72,role:'guest',jump:0}));
 const roles={bride:null,groom:null,drummer:null,leader:null};
