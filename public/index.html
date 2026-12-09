@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Canlı Halay</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#140b05;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff;user-select:none;overscroll-behavior:none}\n#appRoot{position:relative;width:100%;height:100%;overflow:hidden}\nbody.ios-rotate #appRoot{position:fixed;width:100vh;height:100vw;left:100vw;top:0;transform-origin:top left;transform:rotate(90deg);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(circle,#3a1d0b,#0d0603);text-align:center;padding:4vh}
+.hidden{display:none!important}
+h1{font-size:clamp(26px,8vh,70px);text-shadow:0 0 20px #ff9d00}
+#baslaBtn{font-size:clamp(40px,16vh,140px);font-weight:900;padding:.25em 1.1em;border:none;border-radius:.4em;color:#fff;background:linear-gradient(#ff7a00,#e02d00);box-shadow:0 0 50px #ff7a00aa;cursor:pointer;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+input{font-size:clamp(18px,6vh,40px);padding:.4em .6em;border-radius:.4em;border:3px solid #ff9d00;background:#000;color:#fff;text-align:center;width:min(80vw,520px)}
+.btn{font-size:clamp(18px,6vh,40px);font-weight:800;padding:.4em 1.2em;border:none;border-radius:.4em;background:#25d366;color:#04210f;cursor:pointer}
+.sub{font-size:clamp(13px,3.6vh,24px);opacity:.85;max-width:90vw}
+.spin{width:8vh;height:8vh;border:1vh solid #ff9d0044;border-top-color:#ff9d00;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#left{position:fixed;left:1.5vw;top:2vh;z-index:10;max-width:26vw;pointer-events:none}
+#ip{font-size:clamp(14px,4.4vh,34px);font-weight:900;color:#39ff5a;text-shadow:0 0 12px #39ff5a,0 2px 0 #000;word-break:break-all}
+#ip2{font-size:clamp(10px,2.6vh,20px);font-weight:700;color:#b6ffc5;text-shadow:0 2px 0 #000;margin-top:.5vh}
+#log{position:fixed;left:1.5vw;bottom:2vh;z-index:10;width:27vw;display:flex;flex-direction:column;gap:.6vh;pointer-events:none}
+#log div{font-size:clamp(10px,2.5vh,18px);background:#000a;padding:.5vh 1vw;border-radius:8px;animation:fade 14s forwards}
+#log b{color:#ffcf4a}
+@keyframes fade{0%{opacity:0;transform:translateX(-10px)}4%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#right{position:fixed;right:1vw;top:1.5vh;bottom:1.5vh;width:27vw;z-index:10;background:#000b;border:2px solid #ff9d00;border-radius:12px;padding:1vh 1vw;display:flex;flex-direction:column;gap:.8vh;overflow:hidden}
+#right h2{font-size:clamp(11px,2.8vh,20px);color:#ffcf4a;text-align:center}
+.g{display:flex;align-items:center;gap:.8vw;background:#ffffff12;border-radius:8px;padding:.5vh .6vw;flex:1;min-height:0}
+.g .ic{width:clamp(24px,8.5vh,56px);height:clamp(24px,8.5vh,56px);flex:none;border-radius:50%;background:#fff2;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,5.4vh,36px);overflow:hidden}
+.g .ic img{width:100%;height:100%;object-fit:cover}
+.g .t{font-size:clamp(9px,2.3vh,16px);line-height:1.15;min-width:0}
+.g .t b{color:#ffcf4a;display:block}
+.g .t i{font-style:normal;color:#ff8fb1;font-size:.9em}
+#banner{position:fixed;top:2vh;left:50%;transform:translateX(-50%);z-index:12;font-size:clamp(14px,4.4vh,34px);font-weight:900;text-align:center;text-shadow:0 3px 0 #000,0 0 14px #ff9d00;pointer-events:none;max-width:42vw;transition:opacity .4s}
+#song{position:fixed;left:50%;bottom:1.5vh;transform:translateX(-50%);z-index:11;font-size:clamp(11px,2.8vh,20px);background:#000a;padding:.5vh 1.5vw;border-radius:99px;color:#ffcf4a}
+</style></head><body>
+<div id="appRoot">
+<canvas id="c"></canvas>
+
+<div id="ovStart" class="ov">
+  <h1>🪘 CANLI HALAY 💃</h1>
+  <button id="baslaBtn">BAŞLA</button>
+</div>
+
+<div id="ovUser" class="ov hidden">
+  <h1>TikTok Kullanıcı Adın</h1>
+  <input id="uname" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="btn" id="goBtn">YAYINA BAĞLAN</button>
+  <div class="sub">Yayını açınca halay otomatik başlar. (Deneme için <b>test</b> yaz)</div>
+</div>
+
+<div id="ovWait" class="ov hidden">
+  <div class="spin"></div>
+  <h1>Yayın bekleniyor…</h1>
+  <div class="sub" id="waitTxt"></div>
+  <div class="sub">TikTok'tan canlı yayını aç, halay kendiliğinden başlayacak 🪘</div>
+</div>
+
+<div id="left" class="hidden"><div id="ip">slimemc.mangoohost.live</div><div id="ip2">Sunucumuza gelmeyi unutma! 💚</div></div>
+<div id="banner"></div>
+<div id="log"></div>
+<div id="song" class="hidden"></div>
+<div id="right" class="hidden"><h2>🎁 HEDİYE = GÜÇ</h2><div id="gl" style="display:flex;flex-direction:column;gap:.8vh;flex:1;min-height:0"></div></div>
+
+<script>
+// ======== AYARLAR: hediye -> görev (isimleri buradan değiştirebilirsin) ========
+// img: istersen buraya hediye resim linki yaz (boşsa emoji görünür)
+const GIFTS=[
+ {n:'Rose',tr:'Gül',coins:1,e:'🌹',act:'belli',d:'Kendini belli et: adın büyür, parlar, zıplarsın',img:''},
+ {n:'Finger Heart',tr:'Parmak Kalp',coins:5,e:'🫰',act:'para',d:'Davulcuya para tak 💵',img:''},
+ {n:'Perfume',tr:'Parfüm',coins:20,e:'🧴',act:'gelin',d:'GELİN OL 👰',img:''},
+ {n:'Doughnut',tr:'Donut',coins:30,e:'🍩',act:'muzik',d:'Müziği değiştir 🎵 (şarkı adı chate yazılır)',img:''},
+ {n:'Hand Hearts',tr:'El Kalbi',coins:100,e:'🫶',act:'damat',d:'DAMAT OL 🤵',img:''},
+ {n:'Money Gun',tr:'Para Silahı',coins:500,e:'💸',act:'davulcu',d:'DAVULCU OL 🪘',img:''},
+ {n:'Galaxy',tr:'Galaksi',coins:1000,e:'🌌',act:'basi',d:'HALAY BAŞINA GEÇ 🧣',img:''}
+];
+const SONGS=[
+ {name:'Halay Havası',bpm:132,root:293.66,dav:'x.o.x.o.x.o.xoo.',mel:[0,-1,4,5,4,-1,1,0,0,-1,4,5,7,5,4,1]},
+ {name:'Delilo',bpm:118,root:261.63,dav:'x..ox.o.x..ox.oo',mel:[7,-1,5,4,5,-1,4,1,0,-1,1,4,5,4,1,0]},
+ {name:'Gelin Havası',bpm:108,root:329.63,dav:'x.o.xoo.x.o.xoo.',mel:[4,5,7,5,4,-1,1,0,1,4,5,-1,7,5,4,-1]},
+ {name:'Roman Havası',bpm:146,root:246.94,dav:'xo.ox.o.xo.ox.oo',mel:[0,1,4,1,0,-1,0,1,4,5,7,5,4,1,0,-1]},
+ {name:'Zurna Coşkusu',bpm:124,root:277.18,dav:'x.oox.o.x.oox.xo',mel:[7,7,5,4,5,7,-1,5,4,1,0,1,4,5,4,-1]}
+];
+const SC=[0,1,4,5,7,8,10,12];
+// ===============================================================================
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function isIOS(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}\nfunction syncOrientation(){const rotate=isIOS()&&matchMedia('(orientation: portrait)').matches;document.body.classList.toggle('ios-rotate',rotate);return rotate}\nfunction rs(){const rotate=syncOrientation();DPR=Math.min(2,devicePixelRatio||1);W=rotate?innerHeight:innerWidth;H=rotate?innerWidth:innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}\naddEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,100));rs();
+
+// ---- Ses ----
+let ac=null,song=0,step=0,nextT=0,sched=null,playing=false;
+function hz(deg){return SONGS[song].root*Math.pow(2,SC[deg]/12)}
+function dum(t,hi){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(hi?190:95,t);o.frequency.exponentialRampToValueAtTime(hi?110:45,t+.12);g.gain.setValueAtTime(hi?.5:.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25);
+ if(hi){const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g2=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=2500;g2.gain.value=.4;s.connect(f).connect(g2).connect(ac.destination);s.start(t)}}
+function zurna(t,f,len){const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='bandpass';fl.frequency.value=f*2.6;fl.Q.value=3;lf.frequency.value=5.5;lg.gain.value=f*.012;lf.connect(lg).connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.03);g.gain.setValueAtTime(.28,t+len*.7);g.gain.linearRampToValueAtTime(0,t+len);o.connect(fl).connect(g).connect(ac.destination);o.start(t);lf.start(t);o.stop(t+len+.05);lf.stop(t+len+.05)}
+function tick(){const S=SONGS[song],sl=60/S.bpm/2;while(nextT<ac.currentTime+.15){const k=step%16,c=S.dav[k];if(c==='x')dum(nextT,false);else if(c==='o')dum(nextT,true);const m=S.mel[k];if(m>=0)zurna(nextT,hz(m),sl*1.6);nextT+=sl;step++}}
+function startMusic(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}if(ac.state==='suspended')ac.resume();if(playing)return;playing=true;step=0;nextT=ac.currentTime+.1;sched=setInterval(tick,40)}
+function setSong(i){song=i%SONGS.length;step=0;if(ac)nextT=ac.currentTime+.1;showSong()}
+function showSong(){const s=$('song');s.classList.remove('hidden');s.textContent='🎵 '+SONGS[song].name}
+
+// ---- Sahne verisi ----
+const dancers=new Map(),roles={basi:null,gelin:null,damat:null,davulcu:null};
+const hi={},banners=[],parts=[];let bannerT=0;
+function hue(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h}
+function npcInit(){['','','','','','',''].forEach((n,i)=>dancers.set('npc'+i,{id:'npc'+i,name:'',h:i*47%360,sz:1,npc:true}))}
+function ensure(id,name){let d=dancers.get(id);if(d){if(name)d.name=name;return d}
+ const real=[...dancers.values()].filter(x=>!x.npc).length;
+ if(dancers.size>=22){const v=[...dancers.values()].find(x=>x.npc)||[...dancers.values()].find(x=>!isRole(x.id));if(v)dancers.delete(v.id)}
+ else if(real>=6){const v=[...dancers.values()].find(x=>x.npc);if(v)dancers.delete(v.id)}
+ d={id,name,h:hue(id),sz:1};dancers.set(id,d);return d}
+function isRole(id){return Object.values(roles).some(r=>r&&r.id===id)}
+function log(h){const d=document.createElement('div');d.innerHTML=h;const L=$('log');L.appendChild(d);while(L.children.length>7)L.removeChild(L.firstChild);setTimeout(()=>d.remove(),14000)}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').style.opacity=0,5000)}
+
+function onEvent(e){
+ if(e.t==='status'){if(e.s==='live')goLive();else{ if(state==='wait'&&e.err)$('waitTxt').textContent='@'+uname+' şu an yayında değil… tekrar deniyorum'}return}
+ if(state!=='play')return;
+ const E=esc(e.user);
+ if(e.t==='gift'){
+  const key=String(e.gift).toLowerCase().replace(/\s+/g,'');
+  const g=GIFTS.find(x=>x.n.toLowerCase().replace(/\s+/g,'')===key);
+  const d=ensure(e.id,e.user);
+  if(!g){log('🎁 <b>'+E+'</b> '+esc(e.gift)+' gönderdi');hi[e.id]=t+6;return}
+  const me={id:e.id,name:e.user,h:d.h};
+  if(g.act==='belli'){hi[e.id]=t+10;banner('🌹 '+e.user+' kendini belli etti!');log('🌹 <b>'+E+'</b> kendini belli etti')}
+  else if(g.act==='para'){const n=Math.min(8,(e.count||1)*3);for(let i=0;i<n;i++)setTimeout(()=>bill(e.id),i*120);hi[e.id]=t+4;banner('💵 '+e.user+' davulcuya para taktı!');log('💵 <b>'+E+'</b> davulcuya para taktı')}
+  else if(g.act==='muzik'){setSong(song+1);banner('🎵 '+SONGS[song].name);log('🎵 <b>'+E+'</b> müziği değiştirdi → <b>'+esc(SONGS[song].name)+'</b>');hi[e.id]=t+5}
+  else{roles[g.act]=me;hi[e.id]=t+8;const tx={gelin:['👰','GELİN OLDU'],damat:['🤵','DAMAT OLDU'],davulcu:['🪘','DAVULCU OLDU'],basi:['🧣','HALAY BAŞINA GEÇTİ']}[g.act];banner(tx[0]+' '+e.user+' '+tx[1]+'!');log(tx[0]+' <b>'+E+'</b> '+tx[1].toLowerCase())}
+ }else if(e.t==='follow'){ensure(e.id,e.user);hi[e.id]=t+4;log('➕ <b>'+E+'</b> halaya katıldı!')}
+ else if(e.t==='like100'){const d=ensure(e.id,e.user);if(d.sz>1.5){d.sz=1.5}else d.sz+=.12;hi[e.id]=t+3;log('❤️ <b>'+E+'</b> halaya geldi / büyüdü!')}
+ else if(e.t==='join'){if(dancers.size<16)ensure(e.id,e.user)}
+}
+
+// ---- Çizim ----
+let t=0,last=0;
+function person(x,y,s,o){ // o:{h,phase,name,dress,scarf,jump,glow,label}
+ const b=Math.abs(Math.sin(o.phase))*6*s+(o.jump?Math.abs(Math.sin(t*9))*18*s:0);y-=b;
+ const col=`hsl(${o.h},70%,55%)`;
+ if(o.glow){ctx.save();ctx.shadowColor='#ffd400';ctx.shadowBlur=30*s;ctx.fillStyle='#ffd40055';ctx.beginPath();ctx.ellipse(x,y+10*s,32*s,48*s,0,0,7);ctx.fill();ctx.restore()}
+ ctx.lineCap='round';ctx.lineWidth=5*s;ctx.strokeStyle='#222';
+ const sw=Math.sin(o.phase*2)*10*s;
+ ctx.beginPath();ctx.moveTo(x-4*s,y+22*s);ctx.lineTo(x-8*s+sw,y+50*s);ctx.moveTo(x+4*s,y+22*s);ctx.lineTo(x+8*s-sw,y+50*s);ctx.stroke();
+ if(o.dress==='gelin'){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-8*s,y-6*s);ctx.lineTo(x+8*s,y-6*s);ctx.lineTo(x+26*s,y+48*s);ctx.lineTo(x-26*s,y+48*s);ctx.fill();ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.moveTo(x,y-26*s);ctx.lineTo(x+22*s,y+30*s);ctx.lineTo(x-22*s,y+30*s);ctx.fill()}
+ else if(o.dress==='damat'){ctx.fillStyle='#111';ctx.fillRect(x-12*s,y-8*s,24*s,34*s);ctx.fillStyle='#fff';ctx.fillRect(x-3*s,y-8*s,6*s,20*s);ctx.fillStyle='#c00';ctx.fillRect(x-2*s,y-6*s,4*s,6*s)}
+ else{ctx.fillStyle=col;ctx.fillRect(x-11*s,y-8*s,22*s,32*s)}
+ ctx.fillStyle='#f1c9a0';ctx.beginPath();ctx.arc(x,y-20*s,13*s,0,7);ctx.fill();
+ ctx.fillStyle='#000';ctx.fillRect(x-5*s,y-22*s,2.5*s,3*s);ctx.fillRect(x+3*s,y-22*s,2.5*s,3*s);
+ ctx.strokeStyle='#000';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.arc(x,y-16*s,5*s,.2,2.9);ctx.stroke();
+ if(o.dress==='damat'){ctx.fillStyle='#111';ctx.fillRect(x-14*s,y-34*s,28*s,6*s);ctx.fillRect(x-9*s,y-45*s,18*s,12*s)}
+ else if(o.dress!=='gelin'){ctx.fillStyle=`hsl(${(o.h+180)%360},60%,35%)`;ctx.beginPath();ctx.arc(x,y-24*s,13*s,Math.PI,0);ctx.fill()}
+ if(o.scarf){const sw2=Math.sin(t*8)*14*s;ctx.strokeStyle='#e0102a';ctx.lineWidth=7*s;ctx.beginPath();ctx.moveTo(x-12*s,y-6*s);ctx.quadraticCurveTo(x-34*s,y-44*s+sw2,x-52*s,y-20*s-sw2);ctx.stroke()}
+ if(o.label){label(o.label,x,y-48*s,s,o.big)}
+}
+function label(txt,x,y,s,big){ctx.font=`bold ${Math.max(10,(big?16:12)*s)}px system-ui`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(txt,x,y);ctx.fillStyle=big?'#ffd400':'#fff';ctx.fillText(txt,x,y)}
+function davul(x,y,s,ph,name){ctx.fillStyle='#7a3b12';ctx.beginPath();ctx.ellipse(x,y+30*s,46*s,22*s,0,0,7);ctx.fill();ctx.fillRect(x-46*s,y,92*s,30*s);ctx.fillStyle='#e8d3a4';ctx.beginPath();ctx.ellipse(x,y,46*s,18*s,0,0,7);ctx.fill();ctx.strokeStyle='#4a2008';ctx.lineWidth=2*s;ctx.stroke();
+ const a=Math.sin(ph*4)>0;ctx.strokeStyle='#d9a441';ctx.lineWidth=5*s;ctx.beginPath();ctx.moveTo(x-34*s,y-44*s-(a?0:16*s));ctx.lineTo(x-14*s,y-2*s);ctx.moveTo(x+34*s,y-44*s-(a?16*s:0));ctx.lineTo(x+14*s,y-2*s);ctx.stroke()}
+
+function frame(ts){
+ const dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
+ ctx.clearRect(0,0,W,H);
+ // zemin
+ const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a1408');gr.addColorStop(.55,'#4b2a12');gr.addColorStop(1,'#1c0e05');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ // ışıklar
+ for(let i=0;i<14;i++){const x=(i+.5)/14*W,c=`hsl(${(i*40+t*60)%360},90%,60%)`;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,H*.04+Math.sin(i+t*2)*3,5,0,7);ctx.fill()}
+ if(state==='play'||state==='wait'){
+  const S=SONGS[song],beat=t*S.bpm/60*Math.PI/1.0;const ph=t*S.bpm/60*Math.PI;
+  const u=Math.min(W,H*1.6)/900; // ölçek
+  const cx=W/2,cy=H*.6,rx=Math.min(W*.2,H*.62),ry=H*.34;
+  const holder=new Set([roles.gelin,roles.damat,roles.davulcu].filter(Boolean).map(r=>r.id));
+  const line=[...dancers.values()].filter(d=>!holder.has(d.id)&&!(roles.basi&&roles.basi.id===d.id));
+  if(roles.basi)line.unshift({id:roles.basi.id,name:roles.basi.name,h:roles.basi.h,sz:1.15,basi:true});
+  const n=line.length,items=[];
+  const sizeK=Math.min(1,9/Math.max(n,1)+.45);
+  line.forEach((d,i)=>{const a=n>1?(-0.08+i/(n-1)*1.16)*Math.PI:Math.PI/2;
+   items.push({x:cx-Math.cos(a)*rx*1.0,y:cy-Math.sin(a)*ry-ry*.3,d,k:(d.sz||1)*sizeK*u*1.25,i})});
+  // eller
+  ctx.strokeStyle='#f1c9a0';ctx.lineWidth=3*u;
+  for(let i=0;i<items.length-1;i++){const A=items[i],B=items[i+1],w=Math.sin(ph+i)*6*u;ctx.beginPath();ctx.moveTo(A.x,A.y+4*A.k+w);ctx.lineTo(B.x,B.y+4*B.k-w);ctx.stroke()}
+  items.sort((a,b)=>a.y-b.y).forEach(it=>{const d=it.d,on=hi[d.id]>t;person(it.x+Math.sin(ph/2+it.i)*5*u,it.y,it.k,{h:d.h,phase:ph+it.i*.6,name:d.name,scarf:d.basi,jump:on,glow:on,label:d.name?d.name:'',big:on||d.basi})});
+  // alt: gelin damat davulcu
+  const slot=(r,def)=>r||{id:def,name:def==='gelinN'?'Gelin':def==='damatN'?'Damat':'Davulcu',h:30,npc:1};
+  const g=slot(roles.gelin,'gelinN'),m=slot(roles.damat,'damatN'),dv=slot(roles.davulcu,'davulN');
+  const by=cy+ry*.55,k=u*1.5;
+  person(cx-rx*.35,by,k,{h:0,phase:ph,dress:'gelin',label:g.name,big:!g.npc||hi[g.id]>t,jump:hi[g.id]>t,glow:hi[g.id]>t});
+  person(cx+rx*.35,by,k,{h:0,phase:ph,dress:'damat',label:m.name,big:!m.npc||hi[m.id]>t,jump:hi[m.id]>t,glow:hi[m.id]>t});
+  person(cx,by+ry*.25,k*1.1,{h:dv.h,phase:ph*2,label:dv.name,big:!dv.npc||hi[dv.id]>t,glow:hi[dv.id]>t});
+  davul(cx,by+ry*.25+36*k,k*.9,ph,dv.name);
+  // paralar
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l+=dt*1.1;if(p.l>=1){parts.splice(i,1);continue}
+   const e=p.l,x=p.x0+(cx-p.x0)*e,y=p.y0+(by+ry*.2-p.y0)*e-Math.sin(e*Math.PI)*80*u;ctx.font=`${28*u}px serif`;ctx.textAlign='center';ctx.fillText('💵',x,y)}
+  parts.bills={cx,by,ry,u};
+ }
+ requestAnimationFrame(frame)
+}
+function bill(id){const P=parts.bills||{};const rx=Math.min(W*.2,H*.62);parts.push({x0:W/2+(Math.random()-.5)*rx*2,y0:H*.35,l:0})}
+
+// ---- Akış ----
+let state='start',uname='',es=null;
+function fullscreen(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{if(f){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(x){}try{if(screen.orientation&&typeof screen.orientation.lock==='function'){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}}catch(x){}setTimeout(rs,150)}
+$('baslaBtn').onclick=()=>{fullscreen();try{startMusic();playing=false;clearInterval(sched)}catch(e){}$('ovStart').classList.add('hidden');$('ovUser').classList.remove('hidden');state='user';try{$('uname').value=localStorage.getItem('halayUser')||''}catch(e){}};
+$('goBtn').onclick=connect;$('uname').onkeydown=e=>{if(e.key==='Enter')connect()};
+function connect(){const v=$('uname').value.replace(/^@/,'').trim();if(!v)return;uname=v.toLowerCase();try{localStorage.setItem('halayUser',v)}catch(e){}
+ $('ovUser').classList.add('hidden');$('ovWait').classList.remove('hidden');$('waitTxt').textContent='@'+uname+' için bağlanılıyor…';state='wait';
+ if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}ac.resume&&ac.resume();
+ $('left').classList.remove('hidden');$('right').classList.remove('hidden');
+ if(es)es.close();es=new EventSource('/events?u='+encodeURIComponent(uname));es.onmessage=m=>{try{onEvent(JSON.parse(m.data))}catch(e){}}}
+function goLive(){if(state==='play')return;state='play';$('ovWait').classList.add('hidden');startMusic();showSong();banner('🪘 Yayın başladı, halay başlasın!');log('🔴 <b>@'+esc(uname)+'</b> yayında! Hediye at, halaya katıl!')}
+// önce sahneyi bekleme ekranının arkasında çiz
+npcInit();
+$('gl').innerHTML=GIFTS.map(g=>`<div class="g"><div class="ic">${g.img?`<img src="${g.img}" onerror="this.remove()">`:''}<span>${g.e}</span></div><div class="t"><b>${g.tr} <small style="color:#fff9">(${g.coins}🪙)</small></b>${g.d}</div></div>`).join('');
+requestAnimationFrame(frame);
+</script>
+</div>
+</body></html>
