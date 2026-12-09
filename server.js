@@ -30,6 +30,7 @@ function displayId(data) {
 }
 function status(session, state, error) {
   session.live = state === 'live';
+  if (error) console.error(`[TikTok @${FIXED_USER}] ${error}`);
   send(session, { t: 'status', s: state, ...(error ? { err: error } : {}) });
 }
 function clearReconnect(session) {
@@ -116,11 +117,13 @@ async function connectTikTok(username, session) {
     }
   } catch (error) {
     const message = String(error?.message || error || 'Bağlantı kurulamadı').slice(0, 140);
+    console.error(`[TikTok @${username}] connect failed:`, error);
     status(session, 'waiting', message);
     reconnect(username, session);
   }
 }
 function startSession(username) {
+  console.log(`[SSE] Browser connected; starting TikTok session for @${username}`);
   const session = { clients: new Set(), connection: null, reconnectTimer: null, demoTimer: null, live: false, closed: false, likes: 0 };
   sessions.set(username, session);
   if (username === 'test') startDemo(session);
