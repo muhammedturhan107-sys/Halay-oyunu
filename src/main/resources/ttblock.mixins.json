@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "tr.namo.ttblock.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["InteractionMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

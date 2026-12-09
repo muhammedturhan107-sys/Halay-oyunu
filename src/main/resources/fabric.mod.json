@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "ttblock",
+  "version": "${version}",
+  "name": "TT Block Survival",
+  "description": "TikTok LIVE destekli sonsuz blok canı ve survival etkinlikleri.",
+  "authors": ["namo_mc045"],
+  "environment": "client",
+  "entrypoints": { "client": ["tr.namo.ttblock.TTBlockMod"] },
+  "mixins": ["ttblock.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

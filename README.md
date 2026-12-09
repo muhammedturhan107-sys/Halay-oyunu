@@ -1,18 +1,22 @@
-# Canlı Halay — Render sürümü
+# TT Block Survival — Fabric 1.21.11
 
-Bu depo, ZIP içindeki özgün oyun ekranını korur ve Render için kök dizinden çalışan güncel bir sunucu ekler.
+Single-player Fabric client mod combining an Infinite Block-style HP challenge with TikTok LIVE survival events.
 
-## Render
-- Runtime: Node.js
-- Build command: `npm install`
-- Start command: `npm start`
-- Node.js 20 veya üzeri
+## Game
+- Aim at a block and press **G** to set it as the target.
+- Each mining hit removes 1 HP from its 200 HP pool.
+- When it reaches 0, keep it at 0 for 10 seconds to complete the round.
+- The compact HUD stays in the upper-left and does not cover the center.
 
-## TikTok LIVE
-Başla ekranında yayıncı kullanıcı adını gir. Bağlantı sunucu tarafında kurulur; tarayıcı olayları sunucuya Server-Sent Events üzerinden alır. Gerçek yayın bağlantısı TikTok'un resmi olmayan Webcast protokolünü kullanan `tiktok-live-connector` paketine bağlıdır. TikTok tarafındaki protokol değişiklikleri bağlantıyı etkileyebilir.
+## TikTok
+Account default: **@namo_mc045**.
+The local Node bridge listens on 127.0.0.1:8787 and connects to the LIVE account when a stream is available.
+- Gift: increases target HP by 5 per repeat unit (max 100 per event).
+- Follow: decreases target HP by 10 and triggers a zombie event.
+- Likes and shares reduce HP.
+- Start the bridge with Node.js 20+: `cd bridge && npm install && npm start`.
 
-## Deneme
-Kullanıcı adı alanına `test` yazıldığında örnek hediye, takip ve beğeni olayları üretilir.
+The bridge is a separate local process; the Fabric mod polls it while Minecraft is open.
 
-## iPhone / iPad
-Safari yatay ekran kilidini desteklemediğinde portre modunda arayüzü CSS ile yatay düzene döndürür. Cihazı fiziksel olarak döndürmek mümkün değilse ekran içeriği yine yatay görünür.
+## Build
+Requires Java 21 and Gradle. Run `gradle build`; install the remapped JAR from `build/libs` into the Fabric mods folder.
