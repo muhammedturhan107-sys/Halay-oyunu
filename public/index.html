@@ -39,23 +39,14 @@ input{font-size:clamp(18px,6vh,40px);padding:.4em .6em;border-radius:.4em;border
 <div id="appRoot">
 <canvas id="c"></canvas>
 
-<div id="ovStart" class="ov">
-  <h1>🪘 CANLI HALAY 💃</h1>
-  <button id="baslaBtn">BAŞLA</button>
-</div>
+<div id="ovStart" class="ov"><h1>🪘 @wexussetuptr CANLI HALAY 💃</h1><div class="spin"></div><div class="sub">Yayın otomatik aranıyor…</div></div>
 
-<div id="ovUser" class="ov hidden">
-  <h1>TikTok Kullanıcı Adın</h1>
-  <input id="uname" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <button class="btn" id="goBtn">YAYINA BAĞLAN</button>
-  <div class="sub">Yayını açınca halay otomatik başlar. (Deneme için <b>test</b> yaz)</div>
-</div>
-
+<div id="ovUser" class="ov hidden"></div>
 <div id="ovWait" class="ov hidden">
   <div class="spin"></div>
-  <h1>Yayın bekleniyor…</h1>
+  <h1>@wexussetuptr yayını bekleniyor…</h1>
   <div class="sub" id="waitTxt"></div>
-  <div class="sub">TikTok'tan canlı yayını aç, halay kendiliğinden başlayacak 🪘</div>
+  <div class="sub">Yayın açıldığı anda halay otomatik başlayacak 🪘</div>
 </div>
 
 <div id="left" class="hidden"><div id="ip">slimemc.mangoohost.live</div><div id="ip2">Sunucumuza gelmeyi unutma! 💚</div></div>
@@ -202,19 +193,24 @@ function bill(id){const P=parts.bills||{};const rx=Math.min(W*.2,H*.62);parts.pu
 
 // ---- Akış ----
 let state='start',uname='',es=null;
-function fullscreen(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{if(f){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(x){}try{if(screen.orientation&&typeof screen.orientation.lock==='function'){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}}catch(x){}setTimeout(rs,150)}
-$('baslaBtn').onclick=()=>{fullscreen();try{startMusic();playing=false;clearInterval(sched)}catch(e){}$('ovStart').classList.add('hidden');$('ovUser').classList.remove('hidden');state='user';try{$('uname').value=localStorage.getItem('halayUser')||''}catch(e){}};
-$('goBtn').onclick=connect;$('uname').onkeydown=e=>{if(e.key==='Enter')connect()};
-function connect(){const v=$('uname').value.replace(/^@/,'').trim();if(!v)return;uname=v.toLowerCase();try{localStorage.setItem('halayUser',v)}catch(e){}
- $('ovUser').classList.add('hidden');$('ovWait').classList.remove('hidden');$('waitTxt').textContent='@'+uname+' için bağlanılıyor…';state='wait';
- if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}ac.resume&&ac.resume();
+function connectFixed(){
+ state='wait';$('ovStart').classList.add('hidden');$('ovWait').classList.remove('hidden');
+ $('waitTxt').textContent='@wexussetuptr yayınına otomatik bağlanılıyor…';
  $('left').classList.remove('hidden');$('right').classList.remove('hidden');
- if(es)es.close();es=new EventSource('/events?u='+encodeURIComponent(uname));es.onmessage=m=>{try{onEvent(JSON.parse(m.data))}catch(e){}}}
+ if(es)es.close();es=new EventSource('/events?u=wexussetuptr');
+ es.onmessage=m=>{try{onEvent(JSON.parse(m.data))}catch(e){}};
+ es.onerror=()=>{$('waitTxt').textContent='TikTok bağlantısı yenileniyor…'};
+}
+let audioUnlocked=false;
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}ac.resume();if(state==='play')startMusic()}catch(e){}}
+addEventListener('pointerdown',unlockAudio,{once:true});
+addEventListener('touchstart',unlockAudio,{once:true,passive:true});
 function goLive(){if(state==='play')return;state='play';$('ovWait').classList.add('hidden');startMusic();showSong();banner('🪘 Yayın başladı, halay başlasın!');log('🔴 <b>@'+esc(uname)+'</b> yayında! Hediye at, halaya katıl!')}
 // önce sahneyi bekleme ekranının arkasında çiz
 npcInit();
 $('gl').innerHTML=GIFTS.map(g=>`<div class="g"><div class="ic">${g.img?`<img src="${g.img}" onerror="this.remove()">`:''}<span>${g.e}</span></div><div class="t"><b>${g.tr} <small style="color:#fff9">(${g.coins}🪙)</small></b>${g.d}</div></div>`).join('');
 requestAnimationFrame(frame);
+connectFixed();
 </script>
 </div>
 </body></html>
